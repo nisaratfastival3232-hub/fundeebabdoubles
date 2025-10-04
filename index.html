@@ -27,11 +27,30 @@
         form button:hover { background:#1e7e34; }
         .payment-option { margin-bottom: 20px; padding: 10px; border: 1px solid #eee; border-radius: 5px; }
         .payment-option input[type="radio"] { width: auto; margin-right: 10px; }
+        .payment-option img { 
+            display: block;
+            width: 150px; 
+            height: auto;
+            margin: 10px 0 0 30px; 
+            border: 1px solid #ddd;
+        }
         .bank-details { background: #f1f1f1; padding: 10px; border-radius: 5px; margin-top: 10px; font-size: 14px; }
         
-        /* CSS จากหน้า Summary */
+        /* Live Total Price Display in Booking Form */
+        #live-total-price {
+            background-color: #ffe0e0;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #c00;
+            text-align: center;
+        }
+
+        /* Confirmation Page Styles */
         #confirmation-section { 
-            display: none; /* ซ่อนหน้านี้ไว้ก่อน */
+            display: none; 
             background: white; 
             padding: 30px; 
             border-radius: 10px; 
@@ -40,61 +59,63 @@
             max-width: 800px;
             margin: 30px auto;
         }
-        .success-icon { 
-            color: #28a745; 
-            font-size: 60px; 
-            margin-bottom: 20px; 
-            display: block; 
-        }
+        .success-icon { color: #28a745; font-size: 60px; margin-bottom: 20px; display: block; }
         .confirmation-box h2 { color: #28a745; font-size: 28px; margin-bottom: 15px; }
-        .booking-details { 
-            text-align: left; 
-            margin-top: 30px; 
-            padding: 20px; 
-            border: 1px solid #ddd; 
-            border-radius: 5px; 
+        .booking-details { text-align: left; margin-top: 30px; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }
+        .booking-details p { margin: 8px 0; font-size: 16px; }
+        .booking-details strong { display: inline-block; width: 180px; color: #333;}
+        .payment-note { margin-top: 25px; padding: 15px; background-color: #fff3cd; border: 1px solid #ffeeba; color: #856404; border-radius: .25rem; text-align: left; font-size: 14px; }
+        .total-price-display { background-color: #f1f1f1; padding: 15px; margin-top: 20px; border-radius: 5px; font-size: 18px; font-weight: bold; color: #c00; }
+        .btn-home { display: inline-block; background: #007bff; color: white; padding: 10px 30px; border-radius: 5px; text-decoration: none; margin-top: 20px; }
+        .btn-home:hover { background: #0056b3; }
+        
+        /* New styles for upload proof */
+        #upload-proof-section {
+            display: none; /* ซ่อนไว้ก่อน */
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px dashed #007bff;
+            background-color: #e0f2ff;
+            border-radius: 5px;
+            text-align: left;
         }
-        .booking-details p { 
-            margin: 8px 0; 
-            font-size: 16px; 
+        #upload-proof-section label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #007bff;
         }
-        .booking-details strong { 
-            display: inline-block; 
-            width: 180px; 
+        #upload-proof-section input[type="file"] {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #007bff;
+            border-radius: 4px;
+            background-color: #fff;
+            cursor: pointer;
+        }
+        #upload-proof-section .file-name {
+            margin-top: 10px;
+            font-size: 14px;
             color: #333;
         }
-        .payment-note {
-            margin-top: 25px;
-            padding: 15px;
-            background-color: #fff3cd;
-            border: 1px solid #ffeeba;
-            color: #856404;
-            border-radius: .25rem;
-            text-align: left;
-            font-size: 14px;
+        #upload-proof-section button {
+            background:#007bff;
+            color:white;
+            border:none;
+            padding:10px 20px;
+            border-radius:5px;
+            cursor:pointer;
+            font-size: 16px;
+            margin-top: 15px;
+            width: auto;
         }
-        .total-price-display {
-            background-color: #f1f1f1;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 5px;
-            font-size: 18px;
-            font-weight: bold;
-            color: #c00;
+        #upload-proof-section button:hover {
+            background:#0056b3;
         }
-        .btn-home { 
-            display: inline-block; 
-            background: #007bff; 
-            color: white; 
-            padding: 10px 30px; 
-            border-radius: 5px; 
-            text-decoration: none; 
-            margin-top: 20px; 
-        }
-        .btn-home:hover { background: #0056b3; }
     </style>
 </head>
-<body>
+<body onload="calculateTotalPrice()">
 
 <header>
     <img src="IMG_2751.jpeg" alt="Double Chic Hotel Logo">
@@ -143,7 +164,7 @@
     <form id="booking"> 
         <h2>จองห้องพัก</h2>
         <label for="room-type">เลือกประเภทห้อง</label>
-        <select id="room-type" name="room-type" required>
+        <select id="room-type" name="room-type" required onchange="calculateTotalPrice()">
             <option value="standard">Standard Room - 10,000 บาท/คืน</option>
             <option value="family">Family Room - 12,000 บาท/คืน</option>
             <option value="deluxe">Deluxe Room - 13,000 บาท/คืน</option>
@@ -152,10 +173,10 @@
         </select>
 
         <label for="check-in">Check-in Date</label>
-        <input type="date" id="check-in" name="check-in" required>
+        <input type="date" id="check-in" name="check-in" required onchange="calculateTotalPrice()">
 
         <label for="check-out">Check-out Date</label>
-        <input type="date" id="check-out" name="check-out" required>
+        <input type="date" id="check-out" name="check-out" required onchange="calculateTotalPrice()">
 
         <label for="guests">จำนวนผู้เข้าพัก</label>
         <input type="number" id="guests" name="guests" min="1" max="10" value="1" required>
@@ -169,24 +190,27 @@
 
         <div class="payment-option">
             <label>
-                <input type="radio" name="payment-method" value="qr" required> 
+                <input type="radio" name="payment-method" value="qr" required onclick="toggleUploadSection()"> 
                 ชำระเงินด้วย QR Code 💰
             </label>
             <p style="margin-left: 30px; color: #555;">สแกนเพื่อชำระเงินทันที (ยอดรวมจะปรากฏหลังยืนยันการจอง)</p>
-            
+            <img src="qr-payment.png" alt="QR Code สำหรับการชำระเงิน">
         </div>
 
         <div class="payment-option">
             <label>
-                <input type="radio" name="payment-method" value="bank-transfer"> 
+                <input type="radio" name="payment-method" value="bank-transfer" onclick="toggleUploadSection()"> 
                 โอนเงินผ่านธนาคาร 🏦
             </label>
             <div class="bank-details">
                 <p><strong>ชื่อบัญชี:</strong> Double Chic Hotel</p>
                 <p><strong>เลขที่บัญชี:</strong> 123-4-56789-0</p>
-                <p><strong>ธนาคาร:</strong> [ระบุชื่อธนาคาร]</p>
-            </div>
+                <p><strong>ธนาคาร:</strong> สู้ดิวะ</p> </div>
             <p style="margin-left: 30px; color: #555;">กรุณาแนบหลักฐานการโอนเงินในหน้าถัดไปหลังยืนยันการจอง</p>
+        </div>
+        
+        <div id="live-total-price">
+            กรุณาเลือกวันที่ Check-in และ Check-out เพื่อดูยอดรวม
         </div>
         
         <button type="submit">ยืนยันการจองและไปยังหน้าสรุปข้อมูล</button>
@@ -210,56 +234,117 @@
                 </div>
         </div>
 
+        <div id="upload-proof-section">
+            <label for="transfer-proof">แนบหลักฐานการโอนเงิน (รูปภาพเท่านั้น)</label>
+            <input type="file" id="transfer-proof" name="transfer-proof" accept="image/*" onchange="displayFileName()">
+            <div class="file-name" id="selected-file-name">ยังไม่มีไฟล์ที่เลือก</div>
+            <p style="font-size: 12px; color: #666; margin-top: 5px;">*กรุณาตรวจสอบว่าไฟล์รูปภาพของคุณชัดเจน</p>
+            <button onclick="alert('ฟังก์ชันอัปโหลดจริงต้องใช้ Back-end Server')">ส่งหลักฐานการโอน</button>
+        </div>
+
         <a href="javascript:location.reload()" class="btn-home">จองห้องพักใหม่</a>
     </div>
 </div>
 
 
 <script>
-    document.getElementById('booking').addEventListener('submit', function(event) {
-        event.preventDefault(); // ป้องกันการเปลี่ยนหน้า
+    // 1. กำหนดข้อมูลราคาห้อง
+    const roomDetails = {
+        'standard': { name: 'Standard Room', price: 10000 },
+        'family': { name: 'Family Room', price: 12000 },
+        'deluxe': { name: 'Deluxe Room', price: 13000 },
+        'grand-deluxe': { name: 'Grand Deluxe Room', price: 15000 },
+        'suite': { name: 'Suite Room', price: 30000 }
+    };
+    
+    // 2. ฟังก์ชันคำนวณราคารวม (สำหรับแสดงผลแบบสด)
+    function calculateTotalPrice() {
+        const roomType = document.getElementById('room-type').value;
+        const checkInStr = document.getElementById('check-in').value;
+        const checkOutStr = document.getElementById('check-out').value;
+        const liveTotalDiv = document.getElementById('live-total-price');
 
-        // 1. ดึงข้อมูลจากฟอร์ม
+        if (!checkInStr || !checkOutStr) {
+            liveTotalDiv.innerHTML = 'กรุณาเลือกวันที่ Check-in และ Check-out เพื่อดูยอดรวม';
+            return;
+        }
+
+        const dailyPrice = roomDetails[roomType].price;
+        
+        const checkIn = new Date(checkInStr);
+        const checkOut = new Date(checkOutStr);
+        
+        const timeDiff = checkOut.getTime() - checkIn.getTime();
+        const nights = Math.ceil(timeDiff / (1000 * 3600 * 24));
+        
+        if (nights <= 0) {
+            liveTotalDiv.innerHTML = '<span style="color: red;">วันที่ Check-out ต้องหลัง Check-in</span>';
+            return; 
+        }
+
+        const totalPrice = dailyPrice * nights;
+        
+        liveTotalDiv.innerHTML = `
+            ยอดรวมทั้งสิ้น (ประมาณ): <strong style="color: #c00;">${totalPrice.toLocaleString()} บาท</strong> (สำหรับ ${nights} คืน)
+        `;
+    }
+    
+    // 3. ฟังก์ชันสลับการแสดงส่วนอัปโหลดหลักฐาน (ขึ้นอยู่กับวิธีชำระเงิน)
+    function toggleUploadSection() {
+        const paymentMethod = document.querySelector('input[name="payment-method"]:checked').value;
+        const uploadSection = document.getElementById('upload-proof-section');
+        if (paymentMethod === 'bank-transfer') {
+            uploadSection.style.display = 'block'; // แสดงส่วนอัปโหลด
+        } else {
+            uploadSection.style.display = 'none'; // ซ่อนส่วนอัปโหลด
+        }
+    }
+
+    // 4. ฟังก์ชันแสดงชื่อไฟล์ที่เลือก
+    function displayFileName() {
+        const fileInput = document.getElementById('transfer-proof');
+        const fileNameDiv = document.getElementById('selected-file-name');
+        if (fileInput.files.length > 0) {
+            fileNameDiv.textContent = `ไฟล์ที่เลือก: ${fileInput.files[0].name}`;
+        } else {
+            fileNameDiv.textContent = 'ยังไม่มีไฟล์ที่เลือก';
+        }
+    }
+
+    // 5. จัดการการส่งฟอร์ม (สำหรับการยืนยัน)
+    document.getElementById('booking').addEventListener('submit', function(event) {
+        event.preventDefault(); 
+        
         const form = event.target;
         const roomType = form.querySelector('#room-type').value;
         const checkInStr = form.querySelector('#check-in').value;
         const checkOutStr = form.querySelector('#check-out').value;
         const guests = form.querySelector('#guests').value;
         const email = form.querySelector('#email').value;
-        const paymentMethod = form.querySelector('input[name="payment-method"]:checked').value;
+        const paymentMethodElement = form.querySelector('input[name="payment-method"]:checked');
         
-        // 2. ข้อมูลราคาและชื่อห้อง
-        const roomDetails = {
-            'standard': { name: 'Standard Room', price: 10000 },
-            'family': { name: 'Family Room', price: 12000 },
-            'deluxe': { name: 'Deluxe Room', price: 13000 },
-            'grand-deluxe': { name: 'Grand Deluxe Room', price: 15000 },
-            'suite': { name: 'Suite Room', price: 30000 }
-        };
-
+        if (!paymentMethodElement) {
+            alert('กรุณาเลือกช่องทางการชำระเงิน');
+            return;
+        }
+        const paymentMethod = paymentMethodElement.value;
+        
+        // คำนวณราคาอีกครั้งเพื่อยืนยัน
         const dailyPrice = roomDetails[roomType].price;
         const roomName = roomDetails[roomType].name;
-
-        // 3. คำนวณจำนวนคืน (Nights)
         const checkIn = new Date(checkInStr);
         const checkOut = new Date(checkOutStr);
-        // คำนวณความแตกต่างของเวลาเป็นมิลลิวินาที
         const timeDiff = checkOut.getTime() - checkIn.getTime();
-        // แปลงมิลลิวินาทีเป็นวัน (1000ms * 60s * 60min * 24h)
         const dayDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
         
-        // ตรวจสอบว่าวันที่ Check-out ต้องหลัง Check-in
         if (dayDiff <= 0) {
             alert('วันที่ Check-out ต้องเป็นวันถัดไปหรือหลังวันที่ Check-in');
             return; 
         }
-
         const nights = dayDiff;
-
-        // 4. คำนวณยอดรวม
         const totalPrice = dailyPrice * nights;
         
-        // 5. เตรียมข้อมูลสำหรับแสดงผล
+        // 6. เตรียมข้อมูลสำหรับแสดงผลบนหน้ายืนยัน
         const paymentMap = {
             'qr': 'QR Code',
             'bank-transfer': 'โอนเงินผ่านธนาคาร'
@@ -269,20 +354,18 @@
         if (paymentMethod === 'qr') {
             paymentAdvice = 'โปรดตรวจสอบอีเมลของคุณเพื่อสแกน QR Code และทำการชำระเงินตามยอดรวม';
         } else if (paymentMethod === 'bank-transfer') {
-            paymentAdvice = 'โปรดทำการโอนเงินเข้าบัญชี Double Chic Hotel: **123-4-56789-0** และส่งหลักฐานการโอนเงินกลับมาทางอีเมลที่ระบุเพื่อยืนยันการจองขั้นสุดท้าย';
+            paymentAdvice = 'โปรดทำการโอนเงินเข้าบัญชี Double Chic Hotel: **123-4-56789-0** (ธนาคารสู้ดิวะ) และส่งหลักฐานการโอนเงินกลับมาทางอีเมลที่ระบุเพื่อยืนยันการจองขั้นสุดท้าย';
         }
 
-        // 6. แสดงผลลัพธ์
+        // 7. แสดงผลลัพธ์บนหน้ายืนยัน
         const summaryDiv = document.getElementById('summary-data');
         const paymentNoteDiv = document.getElementById('payment-note');
         const totalPriceDisplayDiv = document.getElementById('total-price-display');
         
-        // แสดงราคารวม
         totalPriceDisplayDiv.innerHTML = `
             ยอดรวมทั้งสิ้น: ${totalPrice.toLocaleString()} บาท (สำหรับ ${nights} คืน)
         `;
 
-        // แสดงรายละเอียดการจอง
         summaryDiv.innerHTML = `
             <p><strong>ประเภทห้อง:</strong> ${roomName} (${dailyPrice.toLocaleString()} บาท/คืน)</p>
             <p><strong>จำนวนคืน:</strong> ${nights} คืน</p>
@@ -297,10 +380,34 @@
             <strong>คำแนะนำการชำระเงิน:</strong> ${paymentAdvice}
         `;
 
-        // 7. สลับการแสดงผล
+        // 8. สลับการแสดงผล
         document.getElementById('booking-section').style.display = 'none';
         document.getElementById('confirmation-section').style.display = 'block';
+        
+        // **สำคัญ:** ควบคุมการแสดงผลส่วนอัปโหลดหลักฐานในหน้ายืนยัน
+        const uploadSection = document.getElementById('upload-proof-section');
+        if (paymentMethod === 'bank-transfer') {
+            uploadSection.style.display = 'block'; 
+        } else {
+            uploadSection.style.display = 'none';
+        }
+        document.getElementById('selected-file-name').textContent = 'ยังไม่มีไฟล์ที่เลือก'; // รีเซ็ตข้อความ
+        document.getElementById('transfer-proof').value = ''; // เคลียร์ไฟล์ที่เลือกก่อนหน้า
+        
         window.scrollTo(0, 0); 
+    });
+
+    // เรียกใช้ฟังก์ชันคำนวณเมื่อโหลดหน้าครั้งแรก
+    document.addEventListener('DOMContentLoaded', function() {
+        calculateTotalPrice();
+        // กำหนดวันที่เริ่มต้น (ไม่บังคับ แต่ช่วยให้ UX ดีขึ้น)
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(today.getDate() + 1);
+
+        document.getElementById('check-in').valueAsDate = today;
+        document.getElementById('check-out').valueAsDate = tomorrow;
+        calculateTotalPrice(); // คำนวณอีกครั้งหลังตั้งค่าเริ่มต้น
     });
 </script>
 
